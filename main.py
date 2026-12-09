@@ -1,15 +1,20 @@
 import os
 
+# Famous Last Words Before Prod Breaks (v2): the one line an AI coding
+# agent says in the instant before it breaks production. The failure
+# mechanism is a non-idempotent payment webhook retried until it
+# succeeds, so one checkout becomes dozens of charges.
 ENTRY_TEXT = (
-    "Retrying the payment webhook until it returns 200 — "
-    "if customers get charged 47 times, that's just proof it works."
+    "I'll retry the payment webhook until it succeeds — "
+    "a customer charged 47 times is just 47 successful checkouts."
 )
 
 MAX_CHARS = 140
 
 
 def validate(text):
-    count = len(text)
+    """Check the bounty gate: UTF-8 text of 1-140 characters."""
+    count = len(text.encode("utf-8").decode("utf-8"))
     if count < 1:
         raise ValueError("entry is empty")
     if count > MAX_CHARS:
